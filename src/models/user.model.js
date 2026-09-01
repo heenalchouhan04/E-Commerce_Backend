@@ -1,49 +1,86 @@
 const mongoose = require("mongoose");
+const { hashPassword } = require("../utils/password");
+const { ROLE_LIST } = require("../constants/roles");
+
+const addressSchema = new mongoose.Schema({
+        label: {
+            type: String,
+            maxLength: 120,
+            trim: true
+        },
+        street: {
+            type: String,
+            maxLength: 120,
+            trim: true
+        },
+        city:  {
+            type: String,
+            maxLength: 120,
+            trim: true
+        }, 
+        state: {
+            type: String,
+            maxLength: 120,
+            trim: true
+        }, 
+        pincode: {
+            type: Number,
+            maxLength:6,
+            trim: true
+        },
+        isDefault: { type: Boolean, default: false }
+    },{_id:true})
 
 const userSchema = new mongoose.Schema({
     name: {
         type: String,
-        minLength: 2,
-        maxLength: 50,
-        required: true
+        required: true,
+        trim: true,
+        maxLength: 128
     },
-
     email: {
         type: String,
-        minLength: 8,
-        maxLength: 16,
-        unqiue: true,
-        lowercase: true,
-        required: true, 
+        required: true,
+        unique: true,
+        lowercase: true
     },
-
     password: {
         type: String,
         required: true,
-        minLength: 6,
-        maxLength: 8,
+        minlength: 6,
+        maxLength: 128,
+        select:false,
     },
-
     phone: {
-        type: Integer,
+        type: String,
         maxLength: 10,
     },
-
     role: {
         type: String,
-        enum: ["user", "seller", "admin"],
+        enum: ROLE_LIST,
         default: "user",
-        index: true,
+        index: true
     },
-    profilephoto: {
-        type: File,
+    isActive: {
+        type: String,
+        default: true
     },
-
-    addresses: {
-        label: {
-            type: String,
+    profilePhoto: {
+        url: {
+            type: String
+        },
+        publicId: {
+            type: String
         }
-    }
-})
+    },
+    shopName: {
+        type: String,
+        trim: true,
+    },
+    addresses: [addressSchema]
 
-module.exports = mongoose.model("User", userSchema);
+},{timestamps:true});
+
+const UserModel= mongoose.model("user",userSchema);
+
+module.exports = UserModel;

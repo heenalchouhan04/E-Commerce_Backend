@@ -1,19 +1,20 @@
-const app = require("./app");
-require("dotenv").config();
-const connectDB = require("./config/db");
+const app = require('./app');
+const connectDB = require('./config/db');
+require('dotenv').config();
 
+const PORT = process.env.PORT;
+const start = async () => {
 
-const start = async() => {
-    try{
+    try {
         await connectDB();
-    }
-    catch (err) {
-        console.log("Database connection failed", err.message);
-    }
+
+    } catch (err) {
+        console.error("Database connection failed", err.message);
+    };
 
     const server = app.listen(PORT, () => {
         console.log(`Server listen on port ${PORT}`)
     })
-}
+};
 
 start();

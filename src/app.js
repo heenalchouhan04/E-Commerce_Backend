@@ -1,34 +1,35 @@
 const express = require("express");
 const helmet = require("helmet");
 const apiResponse = require("./utils/apiResponse");
-//const cors = require("cors");
+const apiError = require("./utils/apiError");
+const AuthRouter = require("./modules/auth/auth.routes");
+const UserRouter = require("./modules/user/user.routes");
+const CategoryRouter = require("./modules/category/category.routes");
+const ProductRouter = require("./modules/product/product.routes");
 require("dotenv").config();
 const cookieParser = require("cookie-parser");
-const MongoSanitize = require("express-mongo-sanitize");
-const compression = require("compression");
-const morgan = require("morgan");
-const { default: rateLimit } = require("express-rate-limit");
+const notFound = require("./middlewares/notFound.middleware");
+const errorHandler = require("./middlewares/errorHandler.middleware");
+const asyncHandler = require("./utils/asyncHandler");
+const BrandRouter = require("./modules/brand/brand.routes");
 
 const app = express();
 
 app.use(express.json());
-app.use(helmet());
-app.use(cors({
-    origin: process.env.CORS_ORIGIN,
-    credentials: true,
-  }),
-);
 app.use(cookieParser());
-app.use(MongoSanitize());
-app.use(compression());
-app.use(morgan("dev"));
-app.use(rateLimit());
 
-app.get(
-    "/api/v1/health", (_req, res) =>
-        res.status(200).json(
-            apiResponse(200, {
-        service: "e-commerce_backend",
+app.use("/api/v1/auth", AuthRouter);
+app.use("/api/v1/user", UserRouter);
+app.use("/api/v1/categories", CategoryRouter);
+app.use("/api/v1/brands", BrandRouter);
+app.use("/api/v1/products", ProductRouter);
+
+app.get("/api/v1/health", (req, res) =>
+  res.status(200).json(
+    apiResponse(
+      200,
+      {
+        service: "ecom-backend",
         env: process.env.NODE_ENV,
         uptimeSeconds: Math.round(process.uptime()),
         timestamp: new Date().toISOString(),
@@ -41,8 +42,11 @@ app.get(
 app.get(
   "/api/v1/boom",
   asyncHandler(async () => {
-    throw apiError(418, "This error	was	thrown on purpose to test errorHandler");
+    throw apiError(418, "This	error	was	thrown	on	purpose	to	test	errorHandler");
   }),
 );
+
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;

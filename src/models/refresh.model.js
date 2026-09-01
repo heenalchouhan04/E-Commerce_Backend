@@ -1,19 +1,17 @@
-const mongoose =require("mongoose");
+const mongoose = require("mongoose")
 
 const refreshSchema = new mongoose.Schema({
     user: {
         type: mongoose.Schema.Types.ObjectId,
         required: true,
         index: true,
-        ref: 'User',
+        ref: "user"
     },
-
     token: {
         type: String,
         required: true,
 
     },
-
     expiresAt: {
         type: Date,
         required: true,
@@ -22,4 +20,5 @@ const refreshSchema = new mongoose.Schema({
 });
 
 const RefreshModel = mongoose.model("refreshToken", refreshSchema);
+
 module.exports = RefreshModel;
